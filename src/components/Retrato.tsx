@@ -8,12 +8,26 @@ const iniciais = (nome: string) => {
 /** Cor fixa por nome, para as iniciais não ficarem todas iguais. */
 const matiz = (nome: string) => [...nome].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)
 
-export default function Retrato({ nome, url }: { nome: string; url?: string }) {
-  const [falhou, setFalhou] = useState<string>()
+interface Props {
+  nome: string
+  url?: string
+  /** Imagem preferida; se falhar, usa a url e, por último, as iniciais. */
+  preferida?: string
+}
+
+export default function Retrato({ nome, url, preferida }: Props) {
+  const [falhas, setFalhas] = useState<string[]>([])
+  const imagem = [preferida, url].find((u) => u && !falhas.includes(u))
   return (
     <span className="retrato" style={{ '--matiz': matiz(nome) } as CSSProperties} aria-hidden="true">
-      {url && falhou !== url ? (
-        <img src={url} alt="" loading="lazy" onError={() => setFalhou(url)} />
+      {imagem ? (
+        <img
+          key={imagem}
+          src={imagem}
+          alt=""
+          loading="lazy"
+          onError={() => setFalhas((f) => [...f, imagem])}
+        />
       ) : (
         <span>{iniciais(nome)}</span>
       )}

@@ -3,6 +3,7 @@ import {
   DERROTA, fase, faltamPara1k, lerTrofeus, NIVEL_MAX, prestigio, VITORIA, type Brawler,
 } from '../calc'
 import { numero } from '../formato'
+import { corpoInteiro } from '../retratos'
 import Retrato from './Retrato'
 
 interface Props {
@@ -75,7 +76,7 @@ export default function EditarPainel({ brawler, retrato, aoDefinirTrofeus, aoAlt
         </header>
 
         <div className="figura">
-          <Retrato nome={nome} url={retrato} />
+          <Retrato nome={nome} url={retrato} preferida={corpoInteiro(retrato)} />
         </div>
 
         <dl className="etiquetas">

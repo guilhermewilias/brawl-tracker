@@ -4,6 +4,7 @@ import {
   fase, faltamPara1k, filtrar, lerTrofeus, listarModos, mudarNivel, mudarTrofeus, ordenar, passouDe1k,
   porcentagem, prestigio, resumo, SEM_FILTROS, sugestoes, type Filtros,
 } from './calc'
+import { corpoInteiro, retratoDe } from './retratos'
 import { interpretar } from './storage'
 
 const inicial = { brawlers: iniciais, historico: [] }
@@ -114,5 +115,20 @@ describe('fase 2', () => {
   it('só comemora ao cruzar 1.000', () => {
     expect([passouDe1k(992, 1000), passouDe1k(1000, 1008), passouDe1k(990, 998), passouDe1k(1003, 998)])
       .toEqual([true, false, false, false])
+  })
+})
+
+describe('retratos', () => {
+  it('usa a foto pelo código quando a API não responde, sem repetir foto', () => {
+    expect(retratoDe({}, 'Dynamike')).toBe('https://cdn.brawlify.com/brawlers/borderless/16000009.png')
+    expect(retratoDe({}, 'Nori')).toBeUndefined()
+    expect(corpoInteiro(retratoDe({}, 'Dynamike'))).toBe('https://cdn.brawlify.com/brawlers/model/16000009.png')
+    expect(corpoInteiro(undefined)).toBeUndefined()
+    const urls = iniciais.map((b) => retratoDe({}, b.nome)).filter(Boolean)
+    expect(new Set(urls).size).toBe(urls.length)
+  })
+
+  it('prefere a API e traduz os nomes', () => {
+    expect(retratoDe({ CROW: 'x' }, 'Corvo')).toBe('x')
   })
 })

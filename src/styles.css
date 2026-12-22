@@ -19,7 +19,8 @@ body {
   margin: 0;
   color: var(--texto);
   font: 400 1rem/1.35 'Archivo Variable', system-ui, sans-serif;
-  font-stretch: 112%;
+  /* Palavra-chave, não 112%: o minificador junta isto no atalho "font", que não aceita número. */
+  font-stretch: semi-expanded;
   min-height: 100dvh;
 }
 
@@ -63,7 +64,7 @@ main { padding-bottom: 28px; }
 .total {
   margin-left: -0.05em;
   font-size: min(26.5vw, 20rem);
-  font-stretch: 112%;
+  font-stretch: semi-expanded;
   font-weight: 450;
   line-height: 0.95;
   letter-spacing: -0.065em;
@@ -313,25 +314,24 @@ main { padding-bottom: 28px; }
 .editar em, .ficha p:first-child { font-style: normal; color: var(--laranja); }
 .fechar { min-height: 46px; padding: 0 0 0 16px; text-transform: uppercase; font-size: 0.88rem; background: none; border: 0; }
 
-.figura { grid-area: fig; display: grid; place-items: center; position: relative; min-height: 0; }
+.figura { grid-area: fig; position: relative; min-height: 190px; }
 .figura .retrato {
+  position: absolute;
+  inset: -4px 0;
   width: auto;
-  height: 100%;
-  min-height: 150px;
-  max-height: 440px;
-  max-width: 100%;
-  aspect-ratio: 1;
+  height: auto;
   font-size: clamp(5rem, 13vw, 11rem);
   border-radius: 0;
   background: none;
   overflow: visible;
-  filter: drop-shadow(0 0 26px #ff7a1a99);
+  filter: drop-shadow(0 0 22px #ff7a1a80);
 }
+.figura img { position: absolute; inset: 0; object-fit: contain; animation: aparecer 0.25s ease-out; }
 .figura .retrato > span { color: #150a04; -webkit-text-stroke: 2px var(--laranja); }
 
 .etiquetas { display: contents; }
 .c1 { grid-area: c1; } .c2 { grid-area: c2; } .c3 { grid-area: c3; } .c4 { grid-area: c4; }
-.etiqueta { padding: 7px 10px 9px; background: #0c070599; }
+.etiqueta { padding: 5px 10px 7px; background: #0c070599; }
 .etiqueta dt { font-size: 0.76rem; text-transform: uppercase; }
 .etiqueta strong { display: block; font-weight: 450; font-size: 1.3rem; line-height: 1.12; letter-spacing: -0.03em; }
 .etiqueta dd span { font-size: 0.76rem; line-height: 1.15; text-transform: uppercase; color: var(--laranja); }
@@ -398,8 +398,7 @@ main { padding-bottom: 28px; }
     padding: 0 52px 40px;
   }
   .editar header { margin: 0 -51px; padding: 8px 51px; }
-  .figura { place-items: start center; padding-top: 30px; }
-  .figura .retrato { width: 100%; height: auto; }
+  .figura .retrato { inset: 0; }
   .etiqueta { width: 210px; align-self: start; padding: 10px 14px 12px; }
   .c1, .c3 { justify-self: end; margin-right: 60px; }
   .c2, .c4 { margin-left: 60px; }
