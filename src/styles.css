@@ -19,8 +19,8 @@ body {
   margin: 0;
   color: var(--texto);
   font: 400 1rem/1.35 'Archivo Variable', system-ui, sans-serif;
-  /* Palavra-chave, não 112%: o minificador junta isto no atalho "font", que não aceita número. */
-  font-stretch: semi-expanded;
+  /* Largura pelo eixo da fonte: com font-stretch, o minificador gera um atalho "font" inválido. */
+  font-variation-settings: 'wdth' 112;
   min-height: 100dvh;
 }
 
@@ -35,7 +35,7 @@ body::before {
   mask-image: linear-gradient(#000 72%, transparent);
 }
 
-button, input, select { font: inherit; font-stretch: inherit; color: inherit; }
+button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button:disabled { cursor: default; }
 :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
@@ -64,7 +64,6 @@ main { padding-bottom: 28px; }
 .total {
   margin-left: -0.05em;
   font-size: min(26.5vw, 20rem);
-  font-stretch: semi-expanded;
   font-weight: 450;
   line-height: 0.95;
   letter-spacing: -0.065em;
