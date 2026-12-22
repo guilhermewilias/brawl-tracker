@@ -1,42 +1,79 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { filtrar, listarModos, ordenar, passouDe1k, SEM_FILTROS, sugestoes, type Ordem } from './calc'
+import iniciais from './data/brawlers.json'
 import { useTracker } from './useTracker'
 import BrawlerCard from './components/BrawlerCard'
 import Comemoracao from './components/Comemoracao'
+import Desfazer from './components/Desfazer'
 import EditarPainel from './components/EditarPainel'
 import Filtragem from './components/Filtragem'
+import NovoBrawler from './components/NovoBrawler'
 import Ordenacao from './components/Ordenacao'
 import Painel from './components/Painel'
 import Sugestao from './components/Sugestao'
 
+const MODOS = listarModos(iniciais)
+const DO_JOGO = new Set(iniciais.map((b) => b.nome))
+
 export default function App() {
-  const { brawlers, erroAoSalvar, definirTrofeus, alterarNivel } = useTracker()
+  const {
+    brawlers, historico, erroAoSalvar,
+    definirTrofeus, alterarNivel, definirModo, adicionar, remover, desfazer,
+  } = useTracker()
   const [ordem, setOrdem] = useState<Ordem>('perto')
   const [filtros, setFiltros] = useState(SEM_FILTROS)
+  const [criando, setCriando] = useState(false)
+  const [podeDesfazer, setPodeDesfazer] = useState(false)
   const [festa, setFesta] = useState<string | null>(null)
   const [aberto, setAberto] = useState<string | null>(null)
 
-  const lista = useMemo(() => ordenar(filtrar(brawlers, filtros), ordem), [brawlers, filtros, ordem])
-  const modos = useMemo(() => listarModos(brawlers), [brawlers])
+  // A ordem só é refeita ao filtrar, ordenar, abrir ou fechar um brawler. Se mudasse a cada
+  // toque em +8, o card pularia de lugar e o próximo toque cairia em outro brawler.
+  const atuais = useRef(brawlers)
+  atuais.current = brawlers
+  const nomes = useMemo(
+    () => ordenar(filtrar(atuais.current, filtros), ordem).map((b) => b.nome),
+    [filtros, ordem, aberto, brawlers.length],
+  )
+  const lista = useMemo(() => {
+    const porNome = new Map(brawlers.map((b) => [b.nome, b]))
+    return nomes.flatMap((n) => porNome.get(n) ?? [])
+  }, [nomes, brawlers])
   const doDia = useMemo(() => sugestoes(brawlers), [brawlers])
   const emEdicao = brawlers.find((b) => b.nome === aberto)
   const fechar = useCallback(() => setAberto(null), [])
   const fecharFesta = useCallback(() => setFesta(null), [])
 
-  const mudarTrofeus = (nome: string, valor: number) => {
-    const antes = brawlers.find((b) => b.nome === nome)?.trofeus ?? 0
-    definirTrofeus(nome, valor)
-    if (passouDe1k(antes, valor)) {
-      setAberto(null)
-      setFesta(nome)
-    }
-  }
+  const esconderDesfazer = useCallback(() => setPodeDesfazer(false), [])
+  const ultimo = historico.at(-1)
+
+  const mudarTrofeus = useCallback(
+    (nome: string, valor: number) => {
+      const antes = atuais.current.find((b) => b.nome === nome)?.trofeus ?? 0
+      if (antes === Math.max(0, valor)) return
+      definirTrofeus(nome, valor)
+      setPodeDesfazer(true)
+      if (passouDe1k(antes, valor)) {
+        setAberto(null)
+        setFesta(nome)
+      }
+    },
+    [definirTrofeus],
+  )
+
+  const somar = useCallback(
+    (nome: string, delta: number) => {
+      const atual = atuais.current.find((b) => b.nome === nome)
+      if (atual) mudarTrofeus(nome, atual.trofeus + delta)
+    },
+    [mudarTrofeus],
+  )
 
   return (
     <>
       <header className="topo">
         <h1>Brawl Tracker</h1>
-        <a href="#brawlers">Brawlers</a>
+        <button type="button" className="botao" onClick={() => setCriando(true)}>+ Novo brawler</button>
       </header>
       <main>
         {erroAoSalvar && (
@@ -47,12 +84,12 @@ export default function App() {
         )}
         <Painel brawlers={brawlers} />
         <Sugestao brawlers={doDia} aoAbrir={setAberto} />
-        <Filtragem filtros={filtros} modos={modos} achados={lista.length} aoMudar={setFiltros} />
+        <Filtragem filtros={filtros} modos={MODOS} achados={lista.length} aoMudar={setFiltros} />
         <Ordenacao ordem={ordem} aoMudar={setOrdem} />
-        <ul className="lista" id="brawlers">
+        <ul className="lista">
           {lista.map((b) => (
             <li key={b.nome}>
-              <BrawlerCard brawler={b} aoAbrir={setAberto} />
+              <BrawlerCard brawler={b} aoAbrir={setAberto} aoSomar={somar} />
             </li>
           ))}
         </ul>
@@ -69,7 +106,28 @@ export default function App() {
           brawler={emEdicao}
           aoDefinirTrofeus={mudarTrofeus}
           aoAlterarNivel={alterarNivel}
+          modos={MODOS}
+          aoDefinirModo={definirModo}
+          aoRemover={DO_JOGO.has(emEdicao.nome) ? undefined : remover}
           aoFechar={fechar}
+        />
+      )}
+      {criando && (
+        <NovoBrawler
+          brawlers={brawlers}
+          modos={MODOS}
+          aoAdicionar={adicionar}
+          aoFechar={() => setCriando(false)}
+        />
+      )}
+      {podeDesfazer && ultimo && !festa && (
+        <Desfazer
+          registro={ultimo}
+          aoDesfazer={() => {
+            desfazer()
+            esconderDesfazer()
+          }}
+          aoSumir={esconderDesfazer}
         />
       )}
       {festa && <Comemoracao nome={festa} aoFechar={fecharFesta} />}

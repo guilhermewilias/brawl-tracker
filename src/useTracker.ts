@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { mudarNivel, mudarTrofeus, type Estado } from './calc'
+import {
+  adicionarBrawler, desfazerUltima, mudarModo, mudarNivel, mudarTrofeus, removerBrawler, type Brawler, type Estado,
+} from './calc'
 import { CHAVE, carregar, salvar } from './storage'
 
 export function useTracker() {
@@ -41,5 +43,12 @@ export function useTracker() {
       (nome: string, delta: number) => aplicar((e) => mudarNivel(e, nome, delta)),
       [aplicar],
     ),
+    definirModo: useCallback(
+      (nome: string, modo: string | null) => aplicar((e) => mudarModo(e, nome, modo)),
+      [aplicar],
+    ),
+    adicionar: useCallback((b: Brawler) => aplicar((e) => adicionarBrawler(e, b)), [aplicar]),
+    remover: useCallback((nome: string) => aplicar((e) => removerBrawler(e, nome)), [aplicar]),
+    desfazer: useCallback(() => aplicar(desfazerUltima), [aplicar]),
   }
 }

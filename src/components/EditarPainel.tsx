@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import {
-  DERROTA, fase, faltamPara1k, lerTrofeus, NIVEL_MAX, prestigio, VITORIA, type Brawler,
+  DERROTA, fase, faltamPara1k, lerTrofeus, modoBase, NIVEL_MAX, prestigio, VITORIA, type Brawler,
 } from '../calc'
 import { numero } from '../formato'
 import Retrato from './Retrato'
@@ -9,17 +9,28 @@ interface Props {
   brawler: Brawler
   aoDefinirTrofeus: (nome: string, valor: number) => void
   aoAlterarNivel: (nome: string, delta: number) => void
+  modos: string[]
+  aoDefinirModo: (nome: string, modo: string | null) => void
+  /** Só existe para brawlers que a pessoa adicionou. */
+  aoRemover?: (nome: string) => void
   aoFechar: () => void
 }
 
 /** Etiqueta do HUD, ligada ao brawler por uma linha. */
-function Etiqueta({ lugar, titulo, valor, nota }: { lugar: string; titulo: string; valor: ReactNode; nota: string }) {
+function Etiqueta({ lugar, titulo, valor, nota, children }: {
+  lugar: string
+  titulo: string
+  valor: ReactNode
+  nota: string
+  children?: ReactNode
+}) {
   return (
     <div className={`etiqueta corte ${lugar}`}>
       <dt>[{titulo}]</dt>
       <dd>
         <strong>{valor}</strong>
         <span>{nota}</span>
+        {children}
       </dd>
       <svg className="fio" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 6H45L100 58" vectorEffect="non-scaling-stroke" />
@@ -28,7 +39,9 @@ function Etiqueta({ lugar, titulo, valor, nota }: { lugar: string; titulo: strin
   )
 }
 
-export default function EditarPainel({ brawler, aoDefinirTrofeus, aoAlterarNivel, aoFechar }: Props) {
+export default function EditarPainel({
+  brawler, modos, aoDefinirTrofeus, aoAlterarNivel, aoDefinirModo, aoRemover, aoFechar,
+}: Props) {
   const { nome, trofeus, nivel, modo } = brawler
   const dialogo = useRef<HTMLDialogElement>(null)
   // null = campo intocado, mostra o valor salvo.
@@ -94,8 +107,17 @@ export default function EditarPainel({ brawler, aoDefinirTrofeus, aoAlterarNivel
             lugar="c3"
             titulo="Melhor modo"
             valor={modoNome ?? 'Sem modo'}
-            nota={modoNota ?? (modo ? 'recomendado' : 'não definido no plano')}
-          />
+            nota={modoNota ? `${modoNota} · trocar ▾` : modo ? 'trocar ▾' : 'escolher ▾'}
+          >
+            <select
+              aria-label="Melhor modo"
+              value={modoBase(modo) ?? ''}
+              onChange={(e) => aoDefinirModo(nome, e.target.value || null)}
+            >
+              <option value="">Sem modo</option>
+              {modos.map((m) => <option key={m}>{m}</option>)}
+            </select>
+          </Etiqueta>
           <Etiqueta
             lugar="c4"
             titulo="Nível"
@@ -140,6 +162,19 @@ export default function EditarPainel({ brawler, aoDefinirTrofeus, aoAlterarNivel
             </button>
           </div>
           <button type="submit" className="tatico cheio" disabled={valor === null}>Pronto</button>
+          {aoRemover && (
+            <button
+              type="button"
+              className="tatico corte"
+              onClick={() => {
+                if (!confirm(`Remover ${nome} e o histórico dele?`)) return
+                aoRemover(nome)
+                aoFechar()
+              }}
+            >
+              Remover brawler
+            </button>
+          )}
         </div>
       </form>
     </dialog>

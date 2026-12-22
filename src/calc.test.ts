@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import iniciais from './data/brawlers.json'
 import {
+  adicionarBrawler, desfazerUltima, mudarModo, removerBrawler,
   fase, faltamPara1k, filtrar, lerTrofeus, listarModos, mudarNivel, mudarTrofeus, ordenar, passouDe1k,
   porcentagem, prestigio, resumo, SEM_FILTROS, sugestoes, type Filtros,
 } from './calc'
@@ -132,5 +133,30 @@ describe('retratos', () => {
   it('só faltam as fotos que ainda não identificamos', () => {
     expect(iniciais.filter((b) => !retratoDe(b.nome)).map((b) => b.nome).sort())
       .toEqual(['Cosmo', 'Nori', 'Vince', 'Wendy'])
+  })
+})
+
+describe('alimentar o site', () => {
+  it('desfazer volta os troféus e limpa o histórico', () => {
+    const duas = mudarTrofeus(mudarTrofeus(inicial, 'Amber', 896, 'a'), 'Fang', 807, 'b')
+    const uma = desfazerUltima(duas)
+    expect(uma.historico).toHaveLength(1)
+    expect(desfazerUltima(uma)).toEqual(inicial)
+    expect(desfazerUltima(inicial)).toBe(inicial)
+  })
+
+  it('troca o modo', () => {
+    const novo = mudarModo(inicial, 'Dynamike', 'Roubo')
+    expect(novo.brawlers.find((b) => b.nome === 'Dynamike')?.modo).toBe('Roubo')
+  })
+
+  it('adiciona, recusa repetido e remove', () => {
+    const novo = { nome: ' Zé ', trofeus: 10, nivel: 1, modo: null }
+    const com = adicionarBrawler(inicial, novo)
+    expect(com.brawlers).toHaveLength(110)
+    expect(adicionarBrawler(com, { ...novo, nome: 'ZE' })).toBe(com)
+    expect(adicionarBrawler(inicial, { ...novo, nome: ' - ' })).toBe(inicial)
+    expect(interpretar(JSON.stringify(com))).toEqual(com)
+    expect(removerBrawler(com, 'Zé')).toEqual(inicial)
   })
 })

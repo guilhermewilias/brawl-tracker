@@ -134,3 +134,35 @@ export const sugestoes = (brawlers: Brawler[], quantidade = 5) =>
 
 export const passouDe1k = (antes: number, depois: number) =>
   antes < META_BRAWLER && depois >= META_BRAWLER
+
+/** Desfaz a última mudança de troféus, tirando-a também do histórico. */
+export function desfazerUltima(estado: Estado): Estado {
+  const ultima = estado.historico.at(-1)
+  if (!ultima) return estado
+  return {
+    brawlers: estado.brawlers.map((b) =>
+      b.nome === ultima.brawler ? { ...b, trofeus: ultima.antes } : b,
+    ),
+    historico: estado.historico.slice(0, -1),
+  }
+}
+
+export const mudarModo = (estado: Estado, nome: string, modo: string | null): Estado => ({
+  ...estado,
+  brawlers: estado.brawlers.map((b) => (b.nome === nome ? { ...b, modo } : b)),
+})
+
+/** Compara nomes sem ligar para acento ou maiúscula, para não cadastrar duas vezes. */
+export const nomeRepetido = (brawlers: Brawler[], nome: string) =>
+  brawlers.some((b) => simplificar(b.nome) === simplificar(nome))
+
+export function adicionarBrawler(estado: Estado, novo: Brawler): Estado {
+  const nome = novo.nome.trim()
+  if (!simplificar(nome) || nomeRepetido(estado.brawlers, nome)) return estado
+  return { ...estado, brawlers: [...estado.brawlers, { ...novo, nome }] }
+}
+
+export const removerBrawler = (estado: Estado, nome: string): Estado => ({
+  brawlers: estado.brawlers.filter((b) => b.nome !== nome),
+  historico: estado.historico.filter((r) => r.brawler !== nome),
+})
