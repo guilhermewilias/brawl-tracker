@@ -51,7 +51,7 @@ main { padding-bottom: 28px; }
   padding-top: env(safe-area-inset-top);
 }
 .topo nav { display: flex; gap: 8px; }
-.topo a { display: grid; place-items: center; text-decoration: none; }
+.topo a { color: inherit; display: grid; place-items: center; text-decoration: none; }
 .topo .botao { padding-inline: 14px; font-size: 0.95rem; }
 .topo h1 { font-size: 1.05rem; }
 
@@ -447,7 +447,8 @@ main { padding-bottom: 28px; }
 .erro:empty { display: none; }
 .editar-nivel { display: grid; grid-template-columns: auto 1fr; gap: 8px; }
 
-@media (min-width: 820px) {
+/* As etiquetas ao lado do brawler só cabem a partir daqui; antes, vale o arranjo do celular. */
+@media (min-width: 1260px) {
   .editar form {
     --k: 22px;
     --d: 20px;
@@ -523,6 +524,13 @@ main { padding-bottom: 28px; }
 .novo-dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .novo-erro { color: #ff9db3; }
 .novo-erro:empty { display: none; }
+
+@media (min-width: 1260px) and (max-height: 740px) {
+  .editar form { gap: 16px 24px; min-height: calc(100dvh - 24px); margin-block: 12px; padding-bottom: 24px; }
+  .editar header { padding-block: 0; }
+  .c1, .c2 { margin-top: 20px; }
+  .c3, .c4 { margin-top: 24px; }
+}
 
 /* Comemoração ao chegar em 1.000 */
 .comemoracao {
