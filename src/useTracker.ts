@@ -49,6 +49,7 @@ export function useTracker() {
     ),
     adicionar: useCallback((b: Brawler) => aplicar((e) => adicionarBrawler(e, b)), [aplicar]),
     remover: useCallback((nome: string) => aplicar((e) => removerBrawler(e, nome)), [aplicar]),
+    substituir: useCallback((novo: Estado) => aplicar(() => novo), [aplicar]),
     desfazer: useCallback(() => aplicar(desfazerUltima), [aplicar]),
   }
 }

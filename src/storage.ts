@@ -2,6 +2,8 @@ import iniciais from './data/brawlers.json'
 import type { Brawler, Estado, Registro } from './calc'
 
 export const CHAVE = 'brawl-tracker:v1'
+export const INICIAL: Estado = { brawlers: iniciais, historico: [] }
+
 const CHAVE_CORROMPIDO = 'brawl-tracker:corrompido'
 
 const inteiro = (v: unknown, min: number, max: number) =>
@@ -17,7 +19,8 @@ const ehRegistro = (r: Registro) =>
   typeof r?.brawler === 'string' &&
   Number.isInteger(r.antes) &&
   Number.isInteger(r.depois) &&
-  typeof r.data === 'string'
+  typeof r.data === 'string' &&
+  !Number.isNaN(Date.parse(r.data))
 
 /** Valida o JSON salvo; null se não der para confiar nele. */
 export function interpretar(texto: string): Estado | null {
@@ -26,6 +29,7 @@ export function interpretar(texto: string): Estado | null {
     if (!Array.isArray(d?.brawlers) || !d.brawlers.length || !d.brawlers.every(ehBrawler)) return null
     if (!Array.isArray(d.historico) || !d.historico.every(ehRegistro)) return null
     const nomes = new Set(d.brawlers.map((b: Brawler) => b.nome))
+    if (nomes.size !== d.brawlers.length) return null
     const novos = iniciais.filter((b) => !nomes.has(b.nome))
     return { brawlers: [...d.brawlers, ...novos], historico: d.historico }
   } catch {
@@ -45,7 +49,7 @@ export function carregar(): Estado {
   } catch {
     // Navegador bloqueou o armazenamento: segue com a carga inicial.
   }
-  return { brawlers: iniciais, historico: [] }
+  return INICIAL
 }
 
 export function salvar(estado: Estado): boolean {

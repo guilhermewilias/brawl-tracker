@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import iniciais from './data/brawlers.json'
 import {
   adicionarBrawler, desfazerUltima, mudarModo, removerBrawler,
+  evolucao, ganhos, marcas,
   fase, faltamPara1k, filtrar, lerTrofeus, listarModos, mudarNivel, mudarTrofeus, ordenar, passouDe1k,
   porcentagem, prestigio, resumo, SEM_FILTROS, sugestoes, type Filtros,
 } from './calc'
@@ -73,7 +74,7 @@ describe('edições', () => {
 
 describe('dados salvos', () => {
   it('vão e voltam iguais', () => {
-    const novo = mudarTrofeus(inicial, 'Amber', 896, 'x')
+    const novo = mudarTrofeus(inicial, 'Amber', 896, '2026-12-22T12:00:00.000Z')
     expect(interpretar(JSON.stringify(novo))).toEqual(novo)
   })
 
@@ -158,5 +159,42 @@ describe('alimentar o site', () => {
     expect(adicionarBrawler(inicial, { ...novo, nome: ' - ' })).toBe(inicial)
     expect(interpretar(JSON.stringify(com))).toEqual(com)
     expect(removerBrawler(com, 'Zé')).toEqual(inicial)
+  })
+})
+
+describe('histórico', () => {
+  const em = (dia: number, hora: number) => new Date(2026, 11, dia, hora).toISOString()
+  const r = (dia: number, hora: number, delta: number) =>
+    ({ brawler: 'Amber', antes: 100, depois: 100 + delta, data: em(dia, hora) })
+  const historico = [r(10, 12, 50), r(16, 0, 8), r(20, 23, -5), r(22, 1, 8), r(22, 9, 8)]
+  const agora = new Date(2026, 11, 22, 15)
+
+  it('soma hoje, 7 dias e total pelo dia local', () => {
+    expect(ganhos(historico, agora)).toEqual({ hoje: 16, semana: 19, total: 69 })
+    expect(ganhos([], agora)).toEqual({ hoje: 0, semana: 0, total: 0 })
+  })
+
+  it('evolução cobre todos os dias e termina no total atual', () => {
+    const p = evolucao(historico, 1069, agora)
+    expect(p).toHaveLength(14)
+    expect(p[0]).toEqual({ dia: new Date(2026, 11, 9), total: 1000 })
+    expect(p.at(-1)).toEqual({ dia: new Date(2026, 11, 22), total: 1069 })
+    expect(p[11].total).toBe(1053)
+    expect(evolucao([], 10, agora)).toEqual([])
+  })
+
+  it('eixo cobre os valores com marcas redondas', () => {
+    expect(marcas(1000, 1069)).toEqual([1000, 1050, 1100])
+    expect(marcas(5, 5)).toEqual([4, 6])
+    for (const [a, b] of [[54390, 54398], [0, 60000], [54393, 54390.5]] as const) {
+      const m = marcas(Math.min(a, b), Math.max(a, b))
+      expect(m[0]).toBeLessThanOrEqual(Math.min(a, b))
+      expect(m.at(-1)).toBeGreaterThanOrEqual(Math.max(a, b))
+    }
+  })
+
+  it('recusa backup com data inválida ou brawler duplicado', () => {
+    expect(interpretar(JSON.stringify({ ...inicial, historico: [{ ...historico[0], data: 'x' }] }))).toBeNull()
+    expect(interpretar(JSON.stringify({ ...inicial, brawlers: [...iniciais, iniciais[0]] }))).toBeNull()
   })
 })

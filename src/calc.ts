@@ -166,3 +166,61 @@ export const removerBrawler = (estado: Estado, nome: string): Estado => ({
   brawlers: estado.brawlers.filter((b) => b.nome !== nome),
   historico: estado.historico.filter((r) => r.brawler !== nome),
 })
+
+const DIA = 24 * 60 * 60 * 1000
+
+/** Meia-noite local do dia, para agrupar pelo dia de quem joga e não pelo UTC. */
+export const inicioDoDia = (data: Date) =>
+  new Date(data.getFullYear(), data.getMonth(), data.getDate())
+
+const somarDias = (dia: Date, n: number) =>
+  new Date(dia.getFullYear(), dia.getMonth(), dia.getDate() + n)
+
+const saldo = (registros: Registro[]) => registros.reduce((s, r) => s + r.depois - r.antes, 0)
+
+/** Quanto subiu hoje, nos últimos 7 dias (com hoje) e desde o primeiro registro. */
+export function ganhos(historico: Registro[], agora: Date) {
+  const hoje = inicioDoDia(agora)
+  const desde = (d: Date) => saldo(historico.filter((r) => new Date(r.data) >= d))
+  return { hoje: desde(hoje), semana: desde(somarDias(hoje, -6)), total: saldo(historico) }
+}
+
+export interface Ponto {
+  dia: Date
+  /** Troféus totais no fim do dia. */
+  total: number
+}
+
+/** Total no fim de cada dia, da véspera do primeiro registro até hoje. */
+export function evolucao(historico: Registro[], totalAtual: number, agora: Date): Ponto[] {
+  if (!historico.length) return []
+  const porDia = new Map<number, number>()
+  for (const r of historico) {
+    const dia = inicioDoDia(new Date(r.data)).getTime()
+    porDia.set(dia, (porDia.get(dia) ?? 0) + r.depois - r.antes)
+  }
+  const primeiro = new Date(Math.min(...porDia.keys()))
+  const fim = new Date(Math.max(inicioDoDia(agora).getTime(), ...porDia.keys()))
+  // Arredonda por causa do horário de verão, quando o dia não tem 24 horas.
+  const dias = Math.round((fim.getTime() - primeiro.getTime()) / DIA)
+  let total = totalAtual - saldo(historico)
+  const pontos: Ponto[] = [{ dia: somarDias(primeiro, -1), total }]
+  for (let i = 0; i <= dias; i++) {
+    const dia = somarDias(primeiro, i)
+    total += porDia.get(dia.getTime()) ?? 0
+    pontos.push({ dia, total })
+  }
+  return pontos
+}
+
+/** Marcas redondas para o eixo vertical, cobrindo do menor ao maior valor. */
+export function marcas(min: number, max: number): number[] {
+  const bruto = Math.max(max - min, 4) / 3
+  const base = 10 ** Math.floor(Math.log10(bruto))
+  const passo = [1, 2, 5, 10].map((m) => m * base).find((p) => p >= bruto)!
+  const lista: number[] = []
+  for (let v = Math.floor(min / passo) * passo; ; v += passo) {
+    lista.push(v)
+    if (v >= max && lista.length > 1) return lista
+  }
+}

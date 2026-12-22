@@ -19,6 +19,6 @@ No ar em https://guilhermewilias.github.io/brawl-tracker/ (publica sozinho a cad
 
 - [x] Fase 1: painel, lista, edição rápida e ordenação
 - [x] Fase 2: filtros, busca, sugestão do dia e comemoração
-- [ ] Fase 3: histórico com gráfico e exportar/importar JSON
+- [x] Fase 3: histórico com gráfico e exportar/importar JSON
 
 Projeto de fã, sem fins comerciais. Não é oficial nem endossado pela Supercell; veja a [Fan Content Policy](https://www.supercell.com/fan-content-policy).
