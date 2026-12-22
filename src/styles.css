@@ -1,0 +1,293 @@
+:root {
+  --azul: #0a5cd6;
+  --azul-escuro: #0846b0;
+  --azul-card: #1f7bf2;
+  --amarelo: #ffd21f;
+  --verde: #3ccf4e;
+  --titulo: 'Lilita One', system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+h1, h2, p, ul, dl, dd { margin: 0; padding: 0; }
+
+html { background: var(--azul-escuro); -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  color: #fff;
+  font: 700 1rem/1.35 'Nunito Variable', system-ui, sans-serif;
+  min-height: 100dvh;
+}
+
+/* Fundo fixo em camada própria: gradiente com losangos sutis. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    repeating-linear-gradient(45deg, #ffffff0a 0 22px, transparent 22px 44px),
+    repeating-linear-gradient(-45deg, #ffffff0a 0 22px, transparent 22px 44px),
+    linear-gradient(var(--azul), var(--azul-escuro));
+}
+
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: max(14px, env(safe-area-inset-top)) 12px 20px;
+}
+
+/* Texto do jogo: branco, contorno preto grosso e sombra embaixo. */
+.contorno {
+  font-family: var(--titulo);
+  font-weight: 400;
+  color: #fff;
+  letter-spacing: 0.02em;
+  -webkit-text-stroke: 0.2em #000;
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+  text-shadow: 0 0.09em 0 #000;
+}
+
+h1 { font-size: 2rem; line-height: 1.1; text-align: center; margin-bottom: 12px; }
+
+.caixa {
+  background: var(--azul-card);
+  border: 3px solid #000;
+  border-radius: 14px;
+  box-shadow: 0 5px 0 #00000080, inset 0 3px 0 #ffffff40;
+}
+
+.trofeu { width: 1.1em; height: 1.1em; flex: none; }
+
+/* Barra de progresso */
+.barra {
+  display: block;
+  width: 100%;
+  height: 18px;
+  background: #06285f;
+  border: 3px solid #000;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.barra > span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(#ffffff99 0 35%, transparent 35%), #ff9d1f;
+  transition: width 0.35s ease-out;
+}
+.barra.cheia > span { background: linear-gradient(#ffffff99 0 35%, transparent 35%), var(--verde); }
+
+/* Painel do topo */
+.painel { padding: 14px; max-width: 620px; margin: 0 auto; }
+.painel .barra { height: 26px; }
+.total {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 2.9rem;
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+.legenda { text-align: center; margin-top: 6px; }
+.legenda b { font-weight: 900; }
+.painel dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.painel dl > div {
+  background: #0846b0;
+  border-radius: 10px;
+  padding: 8px 6px;
+  text-align: center;
+}
+.painel dt { font-size: 0.82rem; }
+.painel dd { font-size: 1.55rem; line-height: 1.2; }
+
+.aviso {
+  background: #b3121d;
+  border: 3px solid #000;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 0 auto 12px;
+  max-width: 620px;
+}
+
+/* Botões que afundam ao tocar */
+.botao {
+  --fundo: var(--amarelo);
+  --borda: #c98a00;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 6px 12px;
+  color: #1a1200;
+  background: var(--fundo);
+  font-family: var(--titulo);
+  font-weight: 400;
+  font-size: 1.1rem;
+  line-height: 1.1;
+  border: 3px solid #000;
+  border-radius: 12px;
+  box-shadow: inset 0 -5px 0 var(--borda), inset 0 2px 0 #ffffff80, 0 3px 0 #000;
+  transition: transform 0.06s, box-shadow 0.06s;
+}
+.botao:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: inset 0 -2px 0 var(--borda), inset 0 2px 0 #ffffff80, 0 0 0 #000;
+}
+.botao:disabled { cursor: default; --fundo: #a9b4c8; --borda: #77839a; }
+.botao.verde { --fundo: var(--verde); --borda: #1f9430; }
+.botao.vermelho { --fundo: #ff6b61; --borda: #c22f2a; }
+.botao.roxo:not(:disabled) { --fundo: #e58cff; --borda: #a33fce; }
+.botao.grande { min-height: 58px; font-size: 1.5rem; }
+
+.ordenacao {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-width: 620px;
+  margin: 10px auto 4px;
+  padding: max(8px, env(safe-area-inset-top)) 0 10px;
+}
+.ordenacao .botao { padding: 4px; font-size: 1rem; }
+.ordenacao .botao[aria-pressed='false'] { --fundo: #dfeaff; --borda: #9db7e4; }
+
+/* Lista */
+.lista {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+}
+.card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  padding: 9px 10px 9px 9px;
+  text-align: left;
+  transition: transform 0.06s, box-shadow 0.06s;
+}
+.card:active { transform: translateY(4px); box-shadow: 0 1px 0 #00000080, inset 0 3px 0 #ffffff40; }
+
+.card-retrato { position: relative; flex: none; }
+.retrato {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border: 3px solid #000;
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 1.6rem;
+}
+.retrato img { width: 100%; height: 100%; object-fit: cover; }
+
+.card-info { flex: 1; min-width: 0; display: grid; gap: 5px; }
+.linha { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nome { font-size: 1.2rem; line-height: 1.15; min-width: 0; overflow-wrap: anywhere; }
+.trofeus { display: flex; align-items: center; gap: 4px; font-size: 1.2rem; flex: none; }
+.detalhes { font-size: 0.8rem; line-height: 1.2; }
+.faltam { flex: none; }
+
+.selos { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; min-width: 0; }
+.selo {
+  color: #000;
+  background: #fff;
+  border: 2px solid #000;
+  border-radius: 7px;
+  padding: 0 6px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.fase-1 { background: #ffd21f; }
+.fase-2 { background: #ffab5c; }
+.fase-3 { background: #8ee6ff; }
+.fase-4 { background: #d5dcea; }
+.fase-concluido { background: #6be57a; }
+.prestigio { background: #f0a6ff; }
+
+.selo-nivel {
+  position: absolute;
+  left: -5px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  font-size: 1rem;
+  background: #2fae40;
+  border: 3px solid #000;
+  border-radius: 9px;
+}
+.selo-nivel.maximo { background: linear-gradient(135deg, #ff5fc4, #9130e6); }
+
+/* Edição rápida: folha que sobe de baixo, perto do polegar */
+.editar {
+  width: 100%;
+  max-width: 480px;
+  max-height: 100dvh;
+  margin: auto auto 0;
+  padding: 0;
+  color: #fff;
+  background: var(--azul-card);
+  border: 4px solid #000;
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  overflow: auto;
+  animation: subir 0.18s ease-out;
+}
+.editar::backdrop { background: #001437b3; }
+.editar form {
+  display: grid;
+  gap: 14px;
+  padding: 16px 14px max(18px, env(safe-area-inset-bottom));
+}
+.editar header { display: flex; align-items: center; gap: 14px; }
+.editar-titulo { flex: 1; min-width: 0; display: grid; gap: 6px; font-size: 0.9rem; }
+.editar h2 { font-size: 1.6rem; line-height: 1.1; overflow-wrap: anywhere; }
+.fechar { align-self: start; padding: 0; }
+.editar-trofeus { display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 10px; }
+.editar input {
+  width: 100%;
+  min-width: 0;
+  min-height: 58px;
+  text-align: center;
+  font-family: var(--titulo);
+  font-size: 2rem;
+  background: #06285f;
+  border: 3px solid #000;
+  border-radius: 12px;
+}
+.editar input[aria-invalid='true'] { background: #8c1019; }
+.editar .barra { height: 24px; }
+.editar .legenda { margin: -6px 0 0; }
+.editar-nivel { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
+
+@keyframes subir { from { transform: translateY(60%); } }
+
+@media (min-width: 700px) {
+  .editar { margin: auto; border-bottom: 4px solid #000; border-radius: 20px; }
+}
+
+footer {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 8px 16px max(24px, env(safe-area-inset-bottom));
+  text-align: center;
+  font-size: 0.8rem;
+}
+footer a { color: var(--amarelo); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
