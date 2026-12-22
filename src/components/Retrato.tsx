@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 
 const iniciais = (nome: string) => {
   const partes = nome.split(/[\s-]+/).filter((p) => p !== 'e')
@@ -11,11 +11,11 @@ const matiz = (nome: string) => [...nome].reduce((h, c) => (h * 31 + c.charCodeA
 export default function Retrato({ nome, url }: { nome: string; url?: string }) {
   const [falhou, setFalhou] = useState<string>()
   return (
-    <span className="retrato" style={{ backgroundColor: `hsl(${matiz(nome)} 65% 48%)` }} aria-hidden="true">
+    <span className="retrato" style={{ '--matiz': matiz(nome) } as CSSProperties} aria-hidden="true">
       {url && falhou !== url ? (
         <img src={url} alt="" loading="lazy" onError={() => setFalhou(url)} />
       ) : (
-        <span className="contorno">{iniciais(nome)}</span>
+        <span>{iniciais(nome)}</span>
       )}
     </span>
   )

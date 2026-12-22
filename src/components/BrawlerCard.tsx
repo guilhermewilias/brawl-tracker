@@ -16,15 +16,15 @@ function BrawlerCard({ brawler, retrato, aoAbrir }: Props) {
   const { nome, trofeus, nivel, modo } = brawler
   const faltam = faltamPara1k(trofeus)
   return (
-    <button type="button" className="card caixa" onClick={() => aoAbrir(nome)}>
+    <button type="button" className="card" onClick={() => aoAbrir(nome)}>
       <span className="card-retrato">
         <Retrato nome={nome} url={retrato} />
         <SeloNivel nivel={nivel} />
       </span>
       <span className="card-info">
         <span className="linha">
-          <span className="nome contorno">{nome}</span>
-          <span className="trofeus contorno">
+          <span className="nome">{nome}</span>
+          <span className="trofeus">
             <TrofeuIcone />
             {numero(trofeus)}
           </span>

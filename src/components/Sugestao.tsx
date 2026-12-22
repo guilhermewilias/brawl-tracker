@@ -11,8 +11,8 @@ interface Props {
 export default function Sugestao({ brawlers, retratos, aoAbrir }: Props) {
   if (!brawlers.length) return null
   return (
-    <section className="sugestao caixa" aria-labelledby="sugestao-titulo">
-      <h2 id="sugestao-titulo" className="contorno">Sugestão do dia</h2>
+    <section className="sugestao" aria-labelledby="sugestao-titulo">
+      <h2 id="sugestao-titulo">Sugestão do dia</h2>
       <ul>
         {brawlers.map((b) => (
           <li key={b.nome}>

@@ -2,7 +2,7 @@ import { fase, NIVEL_MAX, prestigio, type Brawler } from '../calc'
 
 export function SeloNivel({ nivel }: { nivel: number }) {
   return (
-    <span className={`selo-nivel contorno ${nivel >= NIVEL_MAX ? 'maximo' : ''}`} aria-label={`Nível ${nivel}`}>
+    <span className={`selo-nivel ${nivel >= NIVEL_MAX ? 'maximo' : ''}`} aria-label={`Nível ${nivel}`}>
       {nivel}
     </span>
   )

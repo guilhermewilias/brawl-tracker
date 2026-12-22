@@ -40,8 +40,11 @@ export default function App() {
 
   return (
     <>
+      <header className="topo">
+        <h1>Brawl Tracker</h1>
+        <a href="#brawlers">Brawlers</a>
+      </header>
       <main>
-        <h1 className="contorno">Brawl Tracker</h1>
         {erroAoSalvar && (
           <p className="aviso" role="alert">
             O navegador não deixou salvar. Se fechar esta página, as mudanças somem. Saia da aba
@@ -52,7 +55,7 @@ export default function App() {
         <Sugestao brawlers={doDia} retratos={retratos} aoAbrir={setAberto} />
         <Filtragem filtros={filtros} modos={modos} achados={lista.length} aoMudar={setFiltros} />
         <Ordenacao ordem={ordem} aoMudar={setOrdem} />
-        <ul className="lista">
+        <ul className="lista" id="brawlers">
           {lista.map((b) => (
             <li key={b.nome}>
               <BrawlerCard brawler={b} retrato={retratoDe(retratos, b.nome)} aoAbrir={setAberto} />

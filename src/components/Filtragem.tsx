@@ -32,7 +32,7 @@ export default function Filtragem({ filtros, modos, achados, aoMudar }: Props) {
         value={filtros.modo ?? ''}
         onChange={(e) => aoMudar({ ...filtros, modo: e.target.value || null })}
       >
-        <option value="">Todos os modos</option>
+        <option value="">Modos</option>
         {modos.map((m) => <option key={m}>{m}</option>)}
       </select>
       <select
@@ -42,7 +42,7 @@ export default function Filtragem({ filtros, modos, achados, aoMudar }: Props) {
           aoMudar({ ...filtros, fase: FASES.find(([f]) => String(f) === e.target.value)?.[0] ?? null })
         }
       >
-        <option value="">Todas as fases</option>
+        <option value="">Fases</option>
         {FASES.map(([f, texto]) => <option key={f} value={f}>{texto}</option>)}
       </select>
       {ativo && (

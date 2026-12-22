@@ -2,7 +2,7 @@ import { useEffect, type CSSProperties } from 'react'
 import Retrato from './Retrato'
 import TrofeuIcone from './TrofeuIcone'
 
-const CORES = ['#ffd21f', '#3ccf4e', '#ff5fc4', '#8ee6ff', '#ffffff']
+const CORES = ['#19c8ff', '#22d3bd', '#c63df0', '#7b2ff7', '#ffffff']
 
 /** Confetes espalhados de forma fixa: posição, atraso e giro saem do índice. */
 const CONFETES = Array.from({ length: 36 }, (_, i) => ({
@@ -29,8 +29,8 @@ export default function Comemoracao({ nome, retrato, aoFechar }: Props) {
       {CONFETES.map((estilo, i) => <i key={i} style={estilo} />)}
       <div className="comemoracao-centro">
         <Retrato nome={nome} url={retrato} />
-        <strong className="contorno">{nome}</strong>
-        <span className="contorno">
+        <strong>{nome}</strong>
+        <span>
           <TrofeuIcone />
           Chegou a 1.000!
         </span>
