@@ -3,12 +3,10 @@ import {
   DERROTA, fase, faltamPara1k, lerTrofeus, NIVEL_MAX, prestigio, VITORIA, type Brawler,
 } from '../calc'
 import { numero } from '../formato'
-import { corpoInteiro } from '../retratos'
 import Retrato from './Retrato'
 
 interface Props {
   brawler: Brawler
-  retrato?: string
   aoDefinirTrofeus: (nome: string, valor: number) => void
   aoAlterarNivel: (nome: string, delta: number) => void
   aoFechar: () => void
@@ -30,7 +28,7 @@ function Etiqueta({ lugar, titulo, valor, nota }: { lugar: string; titulo: strin
   )
 }
 
-export default function EditarPainel({ brawler, retrato, aoDefinirTrofeus, aoAlterarNivel, aoFechar }: Props) {
+export default function EditarPainel({ brawler, aoDefinirTrofeus, aoAlterarNivel, aoFechar }: Props) {
   const { nome, trofeus, nivel, modo } = brawler
   const dialogo = useRef<HTMLDialogElement>(null)
   // null = campo intocado, mostra o valor salvo.
@@ -76,7 +74,7 @@ export default function EditarPainel({ brawler, retrato, aoDefinirTrofeus, aoAlt
         </header>
 
         <div className="figura">
-          <Retrato nome={nome} url={retrato} preferida={corpoInteiro(retrato)} />
+          <Retrato nome={nome} corpo />
         </div>
 
         <dl className="etiquetas">

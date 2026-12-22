@@ -1,10 +1,11 @@
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import iniciais from './data/brawlers.json'
 import {
   fase, faltamPara1k, filtrar, lerTrofeus, listarModos, mudarNivel, mudarTrofeus, ordenar, passouDe1k,
   porcentagem, prestigio, resumo, SEM_FILTROS, sugestoes, type Filtros,
 } from './calc'
-import { corpoInteiro, retratoDe } from './retratos'
+import { corpoDe, retratoDe } from './retratos'
 import { interpretar } from './storage'
 
 const inicial = { brawlers: iniciais, historico: [] }
@@ -119,16 +120,17 @@ describe('fase 2', () => {
 })
 
 describe('retratos', () => {
-  it('usa a foto pelo código quando a API não responde, sem repetir foto', () => {
-    expect(retratoDe({}, 'Dynamike')).toBe('https://cdn.brawlify.com/brawlers/borderless/16000009.png')
-    expect(retratoDe({}, 'Nori')).toBeUndefined()
-    expect(corpoInteiro(retratoDe({}, 'Dynamike'))).toBe('https://cdn.brawlify.com/brawlers/model/16000009.png')
-    expect(corpoInteiro(undefined)).toBeUndefined()
-    const urls = iniciais.map((b) => retratoDe({}, b.nome)).filter(Boolean)
-    expect(new Set(urls).size).toBe(urls.length)
+  const existe = (url?: string) => !!url && existsSync(`public/${url.slice(url.indexOf('brawlers/'))}`)
+
+  it('todo brawler com código tem os arquivos, sem repetir foto', () => {
+    const comFoto = iniciais.filter((b) => retratoDe(b.nome))
+    expect(comFoto.filter((b) => !existe(retratoDe(b.nome)))).toEqual([])
+    expect(comFoto.filter((b) => corpoDe(b.nome) && !existe(corpoDe(b.nome)))).toEqual([])
+    expect(new Set(comFoto.map((b) => retratoDe(b.nome))).size).toBe(comFoto.length)
   })
 
-  it('prefere a API e traduz os nomes', () => {
-    expect(retratoDe({ CROW: 'x' }, 'Corvo')).toBe('x')
+  it('só faltam as fotos que ainda não identificamos', () => {
+    expect(iniciais.filter((b) => !retratoDe(b.nome)).map((b) => b.nome).sort())
+      .toEqual(['Cosmo', 'Nori', 'Vince', 'Wendy'])
   })
 })

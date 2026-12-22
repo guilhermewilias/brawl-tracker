@@ -8,17 +8,16 @@ import TrofeuIcone from './TrofeuIcone'
 
 interface Props {
   brawler: Brawler
-  retrato?: string
   aoAbrir: (nome: string) => void
 }
 
-function BrawlerCard({ brawler, retrato, aoAbrir }: Props) {
+function BrawlerCard({ brawler, aoAbrir }: Props) {
   const { nome, trofeus, nivel, modo } = brawler
   const faltam = faltamPara1k(trofeus)
   return (
     <button type="button" className="card" onClick={() => aoAbrir(nome)}>
       <span className="card-retrato">
-        <Retrato nome={nome} url={retrato} />
+        <Retrato nome={nome} />
         <SeloNivel nivel={nivel} />
       </span>
       <span className="card-info">

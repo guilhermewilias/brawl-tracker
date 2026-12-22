@@ -14,11 +14,10 @@ const CONFETES = Array.from({ length: 36 }, (_, i) => ({
 
 interface Props {
   nome: string
-  retrato?: string
   aoFechar: () => void
 }
 
-export default function Comemoracao({ nome, retrato, aoFechar }: Props) {
+export default function Comemoracao({ nome, aoFechar }: Props) {
   useEffect(() => {
     const tempo = setTimeout(aoFechar, 2800)
     return () => clearTimeout(tempo)
@@ -28,7 +27,7 @@ export default function Comemoracao({ nome, retrato, aoFechar }: Props) {
     <div className="comemoracao" role="status" onClick={aoFechar}>
       {CONFETES.map((estilo, i) => <i key={i} style={estilo} />)}
       <div className="comemoracao-centro">
-        <Retrato nome={nome} url={retrato} />
+        <Retrato nome={nome} />
         <strong>{nome}</strong>
         <span>
           <TrofeuIcone />

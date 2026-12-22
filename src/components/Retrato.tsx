@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react'
+import { corpoDe, retratoDe } from '../retratos'
 
 const iniciais = (nome: string) => {
   const partes = nome.split(/[\s-]+/).filter((p) => p !== 'e')
@@ -10,14 +11,13 @@ const matiz = (nome: string) => [...nome].reduce((h, c) => (h * 31 + c.charCodeA
 
 interface Props {
   nome: string
-  url?: string
-  /** Imagem preferida; se falhar, usa a url e, por último, as iniciais. */
-  preferida?: string
+  /** Prefere a imagem de corpo inteiro. */
+  corpo?: boolean
 }
 
-export default function Retrato({ nome, url, preferida }: Props) {
+export default function Retrato({ nome, corpo }: Props) {
   const [falhas, setFalhas] = useState<string[]>([])
-  const imagem = [preferida, url].find((u) => u && !falhas.includes(u))
+  const imagem = [corpo && corpoDe(nome), retratoDe(nome)].find((u): u is string => !!u && !falhas.includes(u))
   return (
     <span className="retrato" style={{ '--matiz': matiz(nome) } as CSSProperties} aria-hidden="true">
       {imagem ? (

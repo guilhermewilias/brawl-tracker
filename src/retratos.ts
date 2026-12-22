@@ -1,25 +1,6 @@
-const API = 'https://api.brawlify.com/v1/brawlers'
-const CHAVE = 'brawl-tracker:retratos'
-const VALIDADE = 7 * 24 * 60 * 60 * 1000
-
-export type Retratos = Record<string, string>
-
-const normalizar = (nome: string) =>
-  nome.normalize('NFD').replace(/[^a-z0-9]/gi, '').toUpperCase()
-
-/** Nomes em português que são diferentes na API. */
-const EM_INGLES: Record<string, string> = {
-  Corvo: 'Crow',
-  Eugênio: 'Gene',
-  'Mister P': 'Mr. P',
-  'Larry e Lawrie': 'Larry & Lawrie',
-  Wattson: 'Surge',
-}
-
 /**
- * Código de cada brawler no jogo (somado a 16000000), que dá o endereço fixo da foto.
- * Serve quando a lista da API não carrega. Só entram códigos conhecidos: quem não está aqui
- * depende da API, porque sigla é melhor do que a cara do brawler errado.
+ * Código de cada brawler no jogo, que dá o nome dos arquivos em public/brawlers.
+ * Quem não está aqui aparece com as iniciais.
  */
 const CODIGOS: Record<string, number> = {
   Shelly: 0, Colt: 1, Bull: 2, Brock: 3, Rico: 4, Spike: 5, Barley: 6, Jessie: 7, Nita: 8,
@@ -38,50 +19,15 @@ const CODIGOS: Record<string, number> = {
   Wattson: 38, // Surge em inglês
 }
 
-export function retratoDe(retratos: Retratos, nome: string): string | undefined {
-  const daApi = retratos[normalizar(EM_INGLES[nome] ?? nome)]
-  if (daApi) return daApi
-  const codigo = CODIGOS[nome]
-  return codigo === undefined
-    ? undefined
-    : `https://cdn.brawlify.com/brawlers/borderless/${16_000_000 + codigo}.png`
-}
+/** Só têm o retrato, sem imagem de corpo inteiro. */
+const SEM_CORPO = ['Sapos Voltaicos']
 
-/** Imagem de corpo inteiro; os brawlers mais novos ainda não têm. */
-export const corpoInteiro = (retrato?: string) =>
-  retrato?.includes('/brawlers/borderless/')
-    ? retrato.replace('/borderless/', '/model/')
+const arquivo = (pasta: string, nome: string) =>
+  nome in CODIGOS
+    ? `${import.meta.env.BASE_URL}brawlers/${pasta}/${CODIGOS[nome]}.webp`
     : undefined
 
-export async function buscarRetratos(): Promise<Retratos> {
-  let antigos: Retratos = {}
-  try {
-    const cache = JSON.parse(localStorage.getItem(CHAVE) ?? 'null')
-    if (cache?.retratos) {
-      antigos = cache.retratos
-      if (Date.now() - cache.em < VALIDADE) return antigos
-    }
-  } catch {
-    // Cache ilegível: busca de novo.
-  }
-  try {
-    const resposta = await fetch(API)
-    if (!resposta.ok) return antigos
-    const { list } = (await resposta.json()) as {
-      list: { name: string; imageUrl?: string; imageUrl2?: string }[]
-    }
-    const retratos: Retratos = {}
-    for (const b of list) {
-      const url = b.imageUrl2 ?? b.imageUrl
-      if (url) retratos[normalizar(b.name)] = url
-    }
-    try {
-      localStorage.setItem(CHAVE, JSON.stringify({ em: Date.now(), retratos }))
-    } catch {
-      // Sem cache não tem problema: busca na próxima visita.
-    }
-    return retratos
-  } catch {
-    return antigos
-  }
-}
+export const retratoDe = (nome: string) => arquivo('retrato', nome)
+
+export const corpoDe = (nome: string) =>
+  SEM_CORPO.includes(nome) ? undefined : arquivo('corpo', nome)

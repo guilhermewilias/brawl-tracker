@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { filtrar, listarModos, ordenar, passouDe1k, SEM_FILTROS, sugestoes, type Ordem } from './calc'
-import { buscarRetratos, retratoDe, type Retratos } from './retratos'
 import { useTracker } from './useTracker'
 import BrawlerCard from './components/BrawlerCard'
 import Comemoracao from './components/Comemoracao'
@@ -16,11 +15,6 @@ export default function App() {
   const [filtros, setFiltros] = useState(SEM_FILTROS)
   const [festa, setFesta] = useState<string | null>(null)
   const [aberto, setAberto] = useState<string | null>(null)
-  const [retratos, setRetratos] = useState<Retratos>({})
-
-  useEffect(() => {
-    buscarRetratos().then(setRetratos)
-  }, [])
 
   const lista = useMemo(() => ordenar(filtrar(brawlers, filtros), ordem), [brawlers, filtros, ordem])
   const modos = useMemo(() => listarModos(brawlers), [brawlers])
@@ -52,13 +46,13 @@ export default function App() {
           </p>
         )}
         <Painel brawlers={brawlers} />
-        <Sugestao brawlers={doDia} retratos={retratos} aoAbrir={setAberto} />
+        <Sugestao brawlers={doDia} aoAbrir={setAberto} />
         <Filtragem filtros={filtros} modos={modos} achados={lista.length} aoMudar={setFiltros} />
         <Ordenacao ordem={ordem} aoMudar={setOrdem} />
         <ul className="lista" id="brawlers">
           {lista.map((b) => (
             <li key={b.nome}>
-              <BrawlerCard brawler={b} retrato={retratoDe(retratos, b.nome)} aoAbrir={setAberto} />
+              <BrawlerCard brawler={b} aoAbrir={setAberto} />
             </li>
           ))}
         </ul>
@@ -73,13 +67,12 @@ export default function App() {
         <EditarPainel
           key={emEdicao.nome}
           brawler={emEdicao}
-          retrato={retratoDe(retratos, emEdicao.nome)}
           aoDefinirTrofeus={mudarTrofeus}
           aoAlterarNivel={alterarNivel}
           aoFechar={fechar}
         />
       )}
-      {festa && <Comemoracao nome={festa} retrato={retratoDe(retratos, festa)} aoFechar={fecharFesta} />}
+      {festa && <Comemoracao nome={festa} aoFechar={fecharFesta} />}
     </>
   )
 }
