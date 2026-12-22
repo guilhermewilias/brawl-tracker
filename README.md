@@ -13,6 +13,8 @@ npm run build
 - `src/calc.ts`: toda a lógica de cálculo
 - `src/storage.ts`: salvar e carregar
 
+No ar em https://guilhermewilias.github.io/brawl-tracker/ (publica sozinho a cada push).
+
 ## Fases
 
 - [x] Fase 1: painel, lista, edição rápida e ordenação
