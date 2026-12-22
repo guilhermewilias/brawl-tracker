@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import iniciais from './data/brawlers.json'
 import {
-  fase, faltamPara1k, lerTrofeus, mudarNivel, mudarTrofeus, ordenar, porcentagem, prestigio, resumo,
+  fase, faltamPara1k, filtrar, lerTrofeus, listarModos, mudarNivel, mudarTrofeus, ordenar, passouDe1k,
+  porcentagem, prestigio, resumo, SEM_FILTROS, sugestoes, type Filtros,
 } from './calc'
 import { interpretar } from './storage'
 
@@ -81,5 +82,37 @@ describe('dados salvos', () => {
   it('inclui brawler novo da carga inicial sem mexer nos salvos', () => {
     const semVince = { brawlers: iniciais.filter((b) => b.nome !== 'Vince'), historico: [] }
     expect(interpretar(JSON.stringify(semVince))?.brawlers).toHaveLength(109)
+  })
+})
+
+describe('fase 2', () => {
+  const com = (f: Partial<Filtros>) => filtrar(iniciais, { ...SEM_FILTROS, ...f })
+
+  it('filtra por fase e as fases somam 109', () => {
+    const fases = [1, 2, 3, 4, 'concluido'] as const
+    expect(fases.map((f) => com({ fase: f }).length)).toEqual([6, 30, 9, 40, 24])
+  })
+
+  it('filtra por modo juntando os "(testar)" e "(já testado)"', () => {
+    expect(listarModos(iniciais)).toEqual([
+      'Combate', 'Fute-Brawl', 'Nocaute', 'Pique-Gema', 'Recompensa', 'Roubo', 'Zona Estratégica',
+    ])
+    expect(com({ modo: 'Fute-Brawl' })).toHaveLength(18)
+    expect(com({ modo: 'Fute-Brawl', fase: 1 }).map((b) => b.nome)).toEqual(['Fang'])
+  })
+
+  it('busca sem ligar para acento, hífen ou maiúscula', () => {
+    expect(com({ busca: 'EUGENIO' }).map((b) => b.nome)).toEqual(['Eugênio'])
+    expect(com({ busca: '8bit' }).map((b) => b.nome)).toEqual(['8-Bit'])
+    expect(com({ busca: '  ' })).toHaveLength(109)
+  })
+
+  it('sugere os 5 de nível 11 mais perto de 1k', () => {
+    expect(sugestoes(iniciais).map((b) => b.nome)).toEqual(['Amber', 'Starr Nova', 'Fang', 'Chester', '8-Bit'])
+  })
+
+  it('só comemora ao cruzar 1.000', () => {
+    expect([passouDe1k(992, 1000), passouDe1k(1000, 1008), passouDe1k(990, 998), passouDe1k(1003, 998)])
+      .toEqual([true, false, false, false])
   })
 })

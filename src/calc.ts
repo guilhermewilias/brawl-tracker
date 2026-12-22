@@ -94,3 +94,43 @@ export function mudarNivel(estado: Estado, nome: string, delta: number): Estado 
     ),
   }
 }
+
+/** Modo sem a observação entre parênteses: "Combate (testar)" vira "Combate". */
+export const modoBase = (modo: string | null) => modo?.replace(/\s*\(.*\)\s*$/, '') ?? null
+
+export const listarModos = (brawlers: Brawler[]) =>
+  [...new Set(brawlers.map((b) => modoBase(b.modo)).filter((m) => m !== null))].sort((a, b) =>
+    a.localeCompare(b, 'pt-BR'),
+  )
+
+export interface Filtros {
+  busca: string
+  fase: Fase | null
+  modo: string | null
+}
+
+export const SEM_FILTROS: Filtros = { busca: '', fase: null, modo: null }
+
+/** Ignora acentos, maiúsculas, espaços e hífens: "eugenio" acha Eugênio, "8bit" acha 8-Bit. */
+const simplificar = (texto: string) =>
+  texto.normalize('NFD').replace(/[^a-z0-9]/gi, '').toLowerCase()
+
+export function filtrar(brawlers: Brawler[], filtros: Filtros): Brawler[] {
+  const busca = simplificar(filtros.busca)
+  return brawlers.filter(
+    (b) =>
+      simplificar(b.nome).includes(busca) &&
+      (filtros.fase === null || fase(b) === filtros.fase) &&
+      (filtros.modo === null || modoBase(b.modo) === filtros.modo),
+  )
+}
+
+/** Nível 11, abaixo de 1k, os que menos faltam. */
+export const sugestoes = (brawlers: Brawler[], quantidade = 5) =>
+  ordenar(
+    brawlers.filter((b) => b.nivel >= NIVEL_MAX && b.trofeus < META_BRAWLER),
+    'perto',
+  ).slice(0, quantidade)
+
+export const passouDe1k = (antes: number, depois: number) =>
+  antes < META_BRAWLER && depois >= META_BRAWLER

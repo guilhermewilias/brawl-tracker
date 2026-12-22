@@ -1,15 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ordenar, type Ordem } from './calc'
+import { filtrar, listarModos, ordenar, passouDe1k, SEM_FILTROS, sugestoes, type Ordem } from './calc'
 import { buscarRetratos, retratoDe, type Retratos } from './retratos'
 import { useTracker } from './useTracker'
 import BrawlerCard from './components/BrawlerCard'
+import Comemoracao from './components/Comemoracao'
 import EditarPainel from './components/EditarPainel'
+import Filtragem from './components/Filtragem'
 import Ordenacao from './components/Ordenacao'
 import Painel from './components/Painel'
+import Sugestao from './components/Sugestao'
 
 export default function App() {
   const { brawlers, erroAoSalvar, definirTrofeus, alterarNivel } = useTracker()
   const [ordem, setOrdem] = useState<Ordem>('perto')
+  const [filtros, setFiltros] = useState(SEM_FILTROS)
+  const [festa, setFesta] = useState<string | null>(null)
   const [aberto, setAberto] = useState<string | null>(null)
   const [retratos, setRetratos] = useState<Retratos>({})
 
@@ -17,9 +22,21 @@ export default function App() {
     buscarRetratos().then(setRetratos)
   }, [])
 
-  const lista = useMemo(() => ordenar(brawlers, ordem), [brawlers, ordem])
+  const lista = useMemo(() => ordenar(filtrar(brawlers, filtros), ordem), [brawlers, filtros, ordem])
+  const modos = useMemo(() => listarModos(brawlers), [brawlers])
+  const doDia = useMemo(() => sugestoes(brawlers), [brawlers])
   const emEdicao = brawlers.find((b) => b.nome === aberto)
   const fechar = useCallback(() => setAberto(null), [])
+  const fecharFesta = useCallback(() => setFesta(null), [])
+
+  const mudarTrofeus = (nome: string, valor: number) => {
+    const antes = brawlers.find((b) => b.nome === nome)?.trofeus ?? 0
+    definirTrofeus(nome, valor)
+    if (passouDe1k(antes, valor)) {
+      setAberto(null)
+      setFesta(nome)
+    }
+  }
 
   return (
     <>
@@ -32,6 +49,8 @@ export default function App() {
           </p>
         )}
         <Painel brawlers={brawlers} />
+        <Sugestao brawlers={doDia} retratos={retratos} aoAbrir={setAberto} />
+        <Filtragem filtros={filtros} modos={modos} achados={lista.length} aoMudar={setFiltros} />
         <Ordenacao ordem={ordem} aoMudar={setOrdem} />
         <ul className="lista">
           {lista.map((b) => (
@@ -52,11 +71,12 @@ export default function App() {
           key={emEdicao.nome}
           brawler={emEdicao}
           retrato={retratoDe(retratos, emEdicao.nome)}
-          aoDefinirTrofeus={definirTrofeus}
+          aoDefinirTrofeus={mudarTrofeus}
           aoAlterarNivel={alterarNivel}
           aoFechar={fechar}
         />
       )}
+      {festa && <Comemoracao nome={festa} retrato={retratoDe(retratos, festa)} aoFechar={fecharFesta} />}
     </>
   )
 }
